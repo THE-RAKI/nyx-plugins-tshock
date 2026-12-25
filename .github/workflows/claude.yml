@@ -1,0 +1,25 @@
+name: Claude
+
+# Claude reviews each pull request and answers @claude, from THE-RAKI/.github's shared workflow.
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  issues:
+    types: [opened, assigned]
+
+jobs:
+  claude:
+    uses: THE-RAKI/.github/.github/workflows/claude.yml@master
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    secrets: inherit

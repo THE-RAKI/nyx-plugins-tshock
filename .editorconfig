@@ -1,0 +1,26 @@
+root = true
+
+[*]
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,csx}]
+indent_size = 4
+max_line_length = 120
+
+[*.{csproj,props,targets,wixproj,wxs,xml,config,resx,slnx}]
+indent_size = 2
+
+[*.{json,yml,yaml}]
+indent_size = 2
+
+[*.{ps1,psm1,sh}]
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+[**/*.Tests/**.cs]
+# Test names use underscores.
+dotnet_diagnostic.CA1707.severity = none

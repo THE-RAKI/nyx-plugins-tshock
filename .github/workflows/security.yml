@@ -1,0 +1,15 @@
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  schedule:
+    - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: THE-RAKI/.github/.github/workflows/checks.yml@master
