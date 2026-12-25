@@ -7,7 +7,6 @@ version="$(dotnet msbuild src/Nyx.TShock/Nyx.TShock.csproj -getProperty:Version)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version '$version' isn't <major>.<minor>.<patch>." >&2; exit 1; }
 tag="v$version"
 
-# curl, since the self-hosted runners have no gh.
 api() { curl -sS --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
 
 if [ "${1:-}" != --dry-run ]; then
