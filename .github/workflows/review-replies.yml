@@ -1,0 +1,64 @@
+name: Review replies
+
+# A pull request merges only when every review comment on it has a reply.
+on:
+  pull_request:
+  pull_request_review_comment:
+    types: [created, deleted]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  # While private, a hosted job can't start once the minutes run out, and the job below uses the self-hosted runners.
+  runners:
+    name: Hosted runners available
+    if: vars.NYX_RUNNERS != 'self-hosted'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    continue-on-error: true
+    outputs:
+      hosted: ${{ steps.hosted.outputs.hosted }}
+    steps:
+      - id: hosted
+        run: echo "hosted=true" >> "$GITHUB_OUTPUT"
+
+  replies:
+    # The organisation's ruleset requires a check by this name.
+    name: claude / Review replies
+    needs: runners
+    if: ${{ !cancelled() }}
+    runs-on: ${{ (needs.runners.outputs.hosted || !github.event.repository.private) && 'ubuntu-latest' || 'nyx-linux' }}
+    timeout-minutes: 5
+    steps:
+      - name: Every review thread has a reply
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        shell: python3 {0}
+        run: |
+          import json, os, sys, urllib.request
+
+          url = f"{os.environ['GITHUB_API_URL']}/repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{os.environ['PR']}/comments"
+          headers = {
+              "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+              "Accept": "application/vnd.github+json",
+          }
+          comments, page = [], 1
+          while True:
+              request = urllib.request.Request(f"{url}?per_page=100&page={page}", headers=headers)
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  batch = json.load(response)
+              comments += batch
+              if len(batch) < 100:
+                  break
+              page += 1
+
+          # GitHub points every reply at the comment that opened its thread.
+          answered = {c["in_reply_to_id"] for c in comments if c.get("in_reply_to_id")}
+          threads = [c for c in comments if not c.get("in_reply_to_id")]
+          unanswered = [c["html_url"] for c in threads if c["id"] not in answered]
+          print(f"{len(threads) - len(unanswered)} of {len(threads)} review threads have a reply.")
+          for link in unanswered:
+              print(f"::error::No reply yet: {link}")
+          sys.exit(1 if unanswered else 0)
