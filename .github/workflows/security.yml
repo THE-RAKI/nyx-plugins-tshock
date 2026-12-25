@@ -1,5 +1,6 @@
 name: Security
 
+# A pull request or a push scans the files; the weekly run scans every commit.
 on:
   pull_request:
   push:
@@ -10,6 +11,62 @@ on:
 permissions:
   contents: read
 
+env:
+  GITLEAKS_VERSION: 8.18.4
+  GITLEAKS_SHA256: ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d
+  SEMGREP_IMAGE: semgrep/semgrep:1.181.1@sha256:3db5c7af55eb1f512eac0abf0ab69a97b52c74b5e9a27314c221aee1a78d7ab2
+
 jobs:
+  # While private, a hosted job can't start once the minutes run out, and the job below uses the self-hosted runners.
+  runners:
+    name: Hosted runners available
+    if: vars.NYX_RUNNERS != 'self-hosted'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    continue-on-error: true
+    outputs:
+      hosted: ${{ steps.hosted.outputs.hosted }}
+    steps:
+      - id: hosted
+        run: echo "hosted=true" >> "$GITHUB_OUTPUT"
+
   checks:
-    uses: THE-RAKI/.github/.github/workflows/checks.yml@master
+    name: Secrets, Semgrep and pins
+    needs: runners
+    if: ${{ !cancelled() }}
+    # A scheduled run carries no repository in its event, so it counts as private unless a hosted runner answered.
+    runs-on: ${{ (needs.runners.outputs.hosted || github.event.repository.private == false) && 'ubuntu-latest' || 'nyx-linux' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Quoted: a bare 0 is falsy in an expression, so `&& 0 || 1` would always give 1.
+          fetch-depth: ${{ github.event_name == 'schedule' && '0' || '1' }}
+          persist-credentials: false
+
+      - name: Secret scan (gitleaks)
+        run: |
+          dir="$RUNNER_TEMP/gitleaks"
+          mkdir -p "$dir"
+          curl -fsSL --retry 4 --retry-all-errors -o "$dir/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $dir/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$dir/gitleaks.tar.gz" -C "$dir" gitleaks
+          history=(--no-git)
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then history=(); fi
+          "$dir/gitleaks" detect --source . "${history[@]}" --redact --exit-code 1 -v
+
+      # A tag can be moved to other code; a commit can't.
+      - name: Actions are pinned
+        if: success() || failure()
+        run: |
+          if grep -HnE '^\s*(- )?uses: ' .github/workflows/*.yml | grep -vE 'uses: [^ @]+@[0-9a-f]{40} # \S+$'; then
+            echo "::error::Pin each action to a commit: uses: owner/repo@<sha> # vX.Y.Z"
+            exit 1
+          fi
+
+      - name: SAST (Semgrep)
+        if: success() || failure()
+        run: >-
+          docker run --rm -v "$PWD:/src:ro" -w /src "$SEMGREP_IMAGE"
+          semgrep scan --config p/csharp --config p/security-audit --severity ERROR --error
