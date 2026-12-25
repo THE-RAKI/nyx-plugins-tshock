@@ -13,24 +13,9 @@ permissions:
   contents: read
 
 jobs:
-  # While private, a hosted job can't start once the minutes run out, and the jobs below use the self-hosted runners.
-  runners:
-    name: Hosted runners available
-    if: vars.NYX_RUNNERS != 'self-hosted'
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    continue-on-error: true
-    outputs:
-      hosted: ${{ steps.hosted.outputs.hosted }}
-    steps:
-      - id: hosted
-        run: echo "hosted=true" >> "$GITHUB_OUTPUT"
-
   build:
     name: Build and test
-    needs: runners
-    if: ${{ !cancelled() }}
-    runs-on: ${{ (needs.runners.outputs.hosted || !github.event.repository.private) && 'ubuntu-latest' || 'nyx-linux' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       CI: "true"
@@ -63,9 +48,9 @@ jobs:
 
   release:
     name: Release a new version
-    needs: [runners, build]
-    if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name == 'push' }}
-    runs-on: ${{ (needs.runners.outputs.hosted || !github.event.repository.private) && 'ubuntu-latest' || 'nyx-linux' }}
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
       group: release

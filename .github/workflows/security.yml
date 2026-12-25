@@ -17,25 +17,9 @@ env:
   SEMGREP_IMAGE: semgrep/semgrep:1.181.1@sha256:3db5c7af55eb1f512eac0abf0ab69a97b52c74b5e9a27314c221aee1a78d7ab2
 
 jobs:
-  # While private, a hosted job can't start once the minutes run out, and the job below uses the self-hosted runners.
-  runners:
-    name: Hosted runners available
-    if: vars.NYX_RUNNERS != 'self-hosted'
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    continue-on-error: true
-    outputs:
-      hosted: ${{ steps.hosted.outputs.hosted }}
-    steps:
-      - id: hosted
-        run: echo "hosted=true" >> "$GITHUB_OUTPUT"
-
   checks:
     name: Secrets, Semgrep and pins
-    needs: runners
-    if: ${{ !cancelled() }}
-    # A scheduled run carries no repository in its event, so it counts as private unless a hosted runner answered.
-    runs-on: ${{ (needs.runners.outputs.hosted || github.event.repository.private == false) && 'ubuntu-latest' || 'nyx-linux' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
