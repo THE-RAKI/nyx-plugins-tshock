@@ -17,6 +17,8 @@ public sealed class NyxPlugin(Main game) : TerrariaPlugin(game)
 
     private Command? _command;
 
+    private GameEvents? _events;
+
     private Timer? _counting;
 
     private (int Count, int Most)? _counted;
@@ -26,7 +28,7 @@ public sealed class NyxPlugin(Main game) : TerrariaPlugin(game)
     public override string Author => "Nyx";
 
     public override string Description =>
-        "Tells Nyx the server's owner accounts, who is online and who is logged in as whom.";
+        "Tells Nyx the server's owner accounts, who is online, who is logged in as whom and what happens in the game.";
 
     public override Version Version => typeof(NyxPlugin).Assembly.GetName().Version!;
 
@@ -35,10 +37,13 @@ public sealed class NyxPlugin(Main game) : TerrariaPlugin(game)
         _command = new Command("nyx.query", Answer, "nyx")
         {
             DoLog = false,
-            HelpText = "Answers Nyx on the server's console: nyx <tag> owners, nyx <tag> players.",
+            HelpText =
+                "Answers Nyx on the server's console: nyx <tag> owners, nyx <tag> players, nyx <tag> watch <items>.",
         };
         Commands.ChatCommands.Add(_command);
         ServerApi.Hooks.GamePostInitialize.Register(this, StartCounting);
+        _events = new GameEvents(this, happened => Console.WriteLine(happened.Line(_countTag)));
+        _events.Start();
     }
 
     protected override void Dispose(bool disposing)
@@ -47,6 +52,7 @@ public sealed class NyxPlugin(Main game) : TerrariaPlugin(game)
         {
             ServerApi.Hooks.GamePostInitialize.Deregister(this, StartCounting);
             _counting?.Dispose();
+            _events?.Dispose();
             if (_command is not null)
             {
                 Commands.ChatCommands.Remove(_command);
@@ -87,7 +93,12 @@ public sealed class NyxPlugin(Main game) : TerrariaPlugin(game)
         {
             [string tag, "owners"] when Answers.IsTag(tag) => Owners(tag),
             [string tag, "players"] when Answers.IsTag(tag) => Players(tag),
-            _ => ["Usage: nyx <tag> owners, nyx <tag> players"],
+            [string tag, "watch", .. var items] when Answers.IsTag(tag) => Answers.Watching(
+                tag,
+                _countTag,
+                _events!.Watch(items)
+            ),
+            _ => ["Usage: nyx <tag> owners, nyx <tag> players, nyx <tag> watch <items>"],
         };
         foreach (string line in lines)
         {
