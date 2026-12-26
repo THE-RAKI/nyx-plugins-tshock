@@ -6,8 +6,9 @@ namespace Nyx.TShock;
 // The items Nyx asked for, by their number in the game.
 internal sealed class WatchedItems(IEnumerable<string> names)
 {
-    private readonly Dictionary<int, string> _names = names
-        .Where(ItemID.Search.ContainsName)
+    // A person typed them, so capitals don't matter; what is reported is the game's own spelling.
+    private readonly Dictionary<int, string> _names = ItemID
+        .Search.Names.Intersect(names, StringComparer.OrdinalIgnoreCase)
         .Select(name => (Id: ItemID.Search.GetId(name), Name: name))
         .Where(item => item.Id > 0)
         .DistinctBy(item => item.Id)

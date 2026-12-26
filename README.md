@@ -9,7 +9,7 @@ happens in the game. It answers only the console, never a player in game.
 | --- | --- |
 | `nyx <tag> owners` | `nyx <tag> owner "<account>"` for each account in the `owner` group, then `nyx <tag> owners <count>` |
 | `nyx <tag> players` | `nyx <tag> player "<character>" "<account>"` for each player online, with `null` for one not logged in, then `nyx <tag> counts <count tag>` and `nyx <tag> players <count> of <most>` |
-| `nyx <tag> watch <item> <item>` | Sets which items it reports, by the game's own names such as `TerraBlade`, and none without a name. Then `nyx <tag> counts <count tag>` and `nyx <tag> watching <count>`, the names the game knows |
+| `nyx <tag> watch <item> <item>` | Sets which items it reports, by the game's own names such as `TerraBlade`, in capitals or not, and none without a name. Then `nyx <tag> counts <count tag>` and `nyx <tag> watching <count>`, the names the game knows |
 
 Without being asked, it prints `nyx <count tag> online <count> of <most>` once the server is up and whenever either
 number changes. It picks the count tag at random each time the server starts, and an answer to `players` or `watch`
