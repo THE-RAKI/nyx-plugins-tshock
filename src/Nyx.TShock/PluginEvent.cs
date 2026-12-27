@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Nyx.TShock;
 
-// Item, Name and Count are an item's or a boss's: the game's own name for it, the name players see and how many.
+// Item is the game's own name for an item or a boss, and Name the one players see.
 public sealed record PluginEvent(string Event)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -15,6 +15,8 @@ public sealed record PluginEvent(string Event)
     public int V => 1;
 
     public string? Player { get; init; }
+
+    public string? Account { get; init; }
 
     public string? Detail { get; init; }
 

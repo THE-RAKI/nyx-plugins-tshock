@@ -68,8 +68,9 @@ internal sealed class GameEvents(TerrariaPlugin plugin, Action<PluginEvent> prin
     {
         if (TShockServer.Players[args.Who] is { SilentJoinInProgress: false, FinishedHandshake: true } player)
         {
-            _visitors[args.Who] = new Visitor(player.Name);
-            print(new PluginEvent("player-joined") { Player = player.Name });
+            Visitor visitor = new(player);
+            _visitors[args.Who] = visitor;
+            print(new PluginEvent("player-joined") { Player = visitor.Name, Account = visitor.Account });
         }
     }
 
@@ -77,7 +78,7 @@ internal sealed class GameEvents(TerrariaPlugin plugin, Action<PluginEvent> prin
     {
         if (_visitors.Remove(args.Who, out Visitor? visitor))
         {
-            print(new PluginEvent("player-left") { Player = visitor.Name });
+            print(new PluginEvent("player-left") { Player = visitor.Name, Account = visitor.Account });
         }
     }
 
@@ -85,7 +86,14 @@ internal sealed class GameEvents(TerrariaPlugin plugin, Action<PluginEvent> prin
     {
         if (!args.Handled)
         {
-            print(new PluginEvent("chat") { Player = args.Player.Name, Detail = args.RawText });
+            print(
+                new PluginEvent("chat")
+                {
+                    Player = args.Player.Name,
+                    Account = AccountOf(args.Player),
+                    Detail = args.RawText,
+                }
+            );
         }
     }
 
@@ -97,7 +105,14 @@ internal sealed class GameEvents(TerrariaPlugin plugin, Action<PluginEvent> prin
         if (_dying is { TPlayer.dead: true } player && args.Color == DeathColour)
         {
             _dying = null;
-            print(new PluginEvent("player-death") { Player = player.Name, Detail = args.Message.ToString() });
+            print(
+                new PluginEvent("player-death")
+                {
+                    Player = player.Name,
+                    Account = AccountOf(player),
+                    Detail = args.Message.ToString(),
+                }
+            );
         }
     }
 
@@ -162,6 +177,7 @@ internal sealed class GameEvents(TerrariaPlugin plugin, Action<PluginEvent> prin
                     new PluginEvent("player-item")
                     {
                         Player = visitor.Name,
+                        Account = visitor.Account,
                         Item = id,
                         Name = Lang.GetItemNameValue(item),
                         Count = count,
@@ -171,9 +187,14 @@ internal sealed class GameEvents(TerrariaPlugin plugin, Action<PluginEvent> prin
         }
     }
 
-    private sealed class Visitor(string name)
+    private static string? AccountOf(TSPlayer player) => player.IsLoggedIn ? player.Account?.Name : null;
+
+    // TShock forgets a player before anyone hears they left, but leaves them logged in.
+    private sealed class Visitor(TSPlayer player)
     {
-        public string Name => name;
+        public string Name { get; } = player.Name;
+
+        public string? Account => AccountOf(player);
 
         public WatchedItems? Watched { get; set; }
 

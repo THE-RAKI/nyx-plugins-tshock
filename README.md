@@ -26,6 +26,8 @@ It also prints `nyx <count tag> event <json>` when something happens in the game
 | `boss-defeated` | The boss's name in `detail` and `name`, and the game's own name for it in `item`, such as `EyeofCthulhu` |
 | `player-item` | `player`, a watched `item` by the number or name it was asked for, the `name` players see and how many they gained in `count` |
 
+Every event with a `player` who is logged in to TShock also holds their `account`.
+
 A gain is seen by looking at what each player holds once a second, chests aside: an item picked up, crafted, bought or
 taken from a chest counts, and moving one between a player's own slots and banks doesn't.
 An item asked for by number and by name is told twice, once as each.
