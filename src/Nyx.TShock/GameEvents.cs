@@ -167,14 +167,18 @@ internal sealed class GameEvents(TerrariaPlugin plugin, Action<PluginEvent> prin
                 visitor.Watched = watched;
                 continue;
             }
-            foreach ((int item, int count) in visitor.Gains.Look(held))
+            foreach (
+                (string id, int item, int count) in visitor
+                    .Gains.Look(held)
+                    .SelectMany(gain => watched.IdsOf(gain.Item).Select(id => (id, gain.Item, gain.Count)))
+            )
             {
                 print(
                     new PluginEvent("player-item")
                     {
                         Player = visitor.Name,
                         Account = visitor.Account,
-                        Item = watched.NameOf(item),
+                        Item = id,
                         Name = Lang.GetItemNameValue(item),
                         Count = count,
                     }

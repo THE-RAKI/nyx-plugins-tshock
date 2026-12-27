@@ -22,6 +22,20 @@
           "EmptyFiles": "4.4.0"
         }
       },
+      "TShock": {
+        "type": "Direct",
+        "requested": "[6.2.1, )",
+        "resolved": "6.2.1",
+        "contentHash": "GbHOOXzt6WC1V39jGRbsu33ga9XOb1cYniHk4ZGLh3+R19AOYQc9UlUit7HrYIveiJL/F3miWVFkb2TnvsjRwg==",
+        "dependencies": {
+          "BCrypt.Net-Next": "4.0.3",
+          "GetText.NET": "8.0.5",
+          "Microsoft.Data.Sqlite": "9.0.0",
+          "MySql.Data": "9.1.0",
+          "Npgsql": "9.0.3",
+          "TSAPI": "6.2.1"
+        }
+      },
       "xunit": {
         "type": "Direct",
         "requested": "[2.9.3, )",
@@ -771,19 +785,6 @@
           "Newtonsoft.Json": "13.0.3",
           "OTAPI.Upcoming": "3.3.14",
           "System.Diagnostics.PerformanceCounter": "9.0.0"
-        }
-      },
-      "TShock": {
-        "type": "Transitive",
-        "resolved": "6.2.1",
-        "contentHash": "GbHOOXzt6WC1V39jGRbsu33ga9XOb1cYniHk4ZGLh3+R19AOYQc9UlUit7HrYIveiJL/F3miWVFkb2TnvsjRwg==",
-        "dependencies": {
-          "BCrypt.Net-Next": "4.0.3",
-          "GetText.NET": "8.0.5",
-          "Microsoft.Data.Sqlite": "9.0.0",
-          "MySql.Data": "9.1.0",
-          "Npgsql": "9.0.3",
-          "TSAPI": "6.2.1"
         }
       },
       "xunit.abstractions": {
