@@ -34,6 +34,9 @@ public static class Answers
         yield return $"nyx {tag} players {count} of {most}";
     }
 
+    public static IEnumerable<string> Watching(string tag, string countTag, int items) =>
+        [$"nyx {tag} counts {countTag}", $"nyx {tag} watching {items}"];
+
     public static string Online(string countTag, int count, int most) => $"nyx {countTag} online {count} of {most}";
 
     public static string Failed(string tag, string problem) => $"nyx {tag} failed {problem}";

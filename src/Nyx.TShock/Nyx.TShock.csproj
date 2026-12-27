@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Tells Nyx a TShock server's owner accounts and who is logged in as whom.</Description>
+    <Description>Tells Nyx a TShock server's owner accounts, who is logged in as whom and what happens in the game.</Description>
     <Authors>THE-RAKI</Authors>
     <Copyright>Copyright (C) 2026 THE-RAKI. GPL-3.0-or-later.</Copyright>
     <RepositoryUrl>https://github.com/THE-RAKI/nyx-plugins-tshock</RepositoryUrl>
