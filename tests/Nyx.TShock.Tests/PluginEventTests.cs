@@ -11,6 +11,14 @@ public sealed class PluginEventTests
             .ShouldBe($$"""nyx {{CountTag}} event {"v":1,"event":"player-joined","player":"Big Tim"}""");
 
     [Fact]
+    public void A_player_who_is_logged_in_comes_with_their_account() =>
+        new PluginEvent("player-left") { Player = "Big Tim", Account = "anton \"a\"" }
+            .Line(CountTag)
+            .ShouldBe(
+                $$"""nyx {{CountTag}} event {"v":1,"event":"player-left","player":"Big Tim","account":"anton \u0022a\u0022"}"""
+            );
+
+    [Fact]
     public void An_item_comes_with_the_games_name_the_shown_one_and_how_many() =>
         new PluginEvent("player-item")
         {
