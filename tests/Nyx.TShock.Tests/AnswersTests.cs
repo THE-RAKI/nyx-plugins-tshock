@@ -30,6 +30,10 @@ public sealed class AnswersTests
         Answers.Online(CountTag, 2, 8).ShouldBe($"nyx {CountTag} online 2 of 8");
 
     [Fact]
+    public void Watching_items_hands_over_the_count_tag_too() =>
+        Answers.Watching(Tag, CountTag, 2).ShouldBe([$"nyx {Tag} counts {CountTag}", $"nyx {Tag} watching 2"]);
+
+    [Fact]
     public void A_name_stays_one_plain_line_whatever_it_holds() =>
         Answers
             .Owners(Tag, ["a\"b\nnyx owners 9 Ż"])
